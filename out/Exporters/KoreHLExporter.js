@@ -4,6 +4,7 @@ exports.KoreHLExporter = void 0;
 const fs = require("fs-extra");
 const path = require("path");
 const defaults = require("../defaults");
+const exec = require("../exec");
 const KhaExporter_1 = require("./KhaExporter");
 const Converter_1 = require("../Converter");
 const GraphicsApi_1 = require("../GraphicsApi");
@@ -30,11 +31,7 @@ class KoreHLExporter extends KhaExporter_1.KhaExporter {
         defines.push('kha_hl');
         defines.push('kha_' + this.options.target);
         defines.push('kha_' + this.options.target + '_hl');
-        let graphics = this.options.graphics;
-        if (graphics === GraphicsApi_1.GraphicsApi.Default) {
-            graphics = defaults.graphicsApi(this.options.target);
-        }
-        defines.push('kha_' + graphics);
+        defines.push('kha_' + this.graphicsApi());
         defines.push('kha_g1');
         defines.push('kha_g2');
         defines.push('kha_g3');
@@ -55,7 +52,7 @@ class KoreHLExporter extends KhaExporter_1.KhaExporter {
         }
         return {
             from: this.options.from,
-            to: path.join(this.sysdir() + '-build', 'sources.c'),
+            to: this.options.jit ? path.join(this.sysdir(), 'hlboot.dat') : path.join(this.sysdir() + '-build', 'sources.c'),
             sources: this.sources,
             libraries: this.libraries,
             defines: defines,
@@ -70,6 +67,21 @@ class KoreHLExporter extends KhaExporter_1.KhaExporter {
         };
     }
     async export(name, targetOptions, haxeOptions) {
+        if (!this.options.jit)
+            return;
+        const runtime = path.join(this.options.kha, 'Tools', exec.sysdir(), 'hl');
+        const kha = path.join(runtime, this.graphicsApi(), 'kha.hdll');
+        if (!fs.existsSync(kha)) {
+            throw 'No kha.hdll for ' + this.graphicsApi() + ' in ' + runtime;
+        }
+        const deploy = path.join(this.options.to, this.sysdir());
+        for (const file of ['hl.exe', 'libhl.dll', 'fmt.hdll', 'ssl.hdll', 'vcruntime140.dll', 'hl_licenses']) {
+            fs.copySync(path.join(runtime, file), path.join(deploy, file), { overwrite: true });
+        }
+        fs.copySync(kha, path.join(deploy, 'kha.hdll'), { overwrite: true });
+    }
+    graphicsApi() {
+        return this.options.graphics === GraphicsApi_1.GraphicsApi.Default ? defaults.graphicsApi(this.options.target) : this.options.graphics;
     }
     async copySound(platform, from, to, options) {
         if (options.quality < 1) {

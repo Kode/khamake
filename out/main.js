@@ -193,7 +193,7 @@ async function exportProjectFiles(name, resourceDir, options, exporter, kore, ko
             return name;
         }
     }
-    else if (options.haxe !== '' && korehl && !options.noproject) {
+    else if (options.haxe !== '' && korehl && !options.noproject && !options.jit) {
         fs.copySync(path.join(__dirname, '..', 'Data', 'hl', 'kore_sources.c'), path.join(buildDir, 'kore_sources.c'), { overwrite: true });
         fs.copySync(path.join(__dirname, '..', 'Data', 'hl', 'kfile.js'), path.join(buildDir, 'kfile.js'), { overwrite: true });
         fs.writeFileSync(path.join(options.to, 'kfile.js'), createKorefile(name, exporter, options, targetOptions, libraries, cdefines, cflags, cppflags, stackSize, version, id, korehl, icon));
@@ -327,6 +327,10 @@ async function exportKhaProject(options) {
                 options.target = koreplatform(baseTarget);
                 if (!checkKorePlatform(options.target)) {
                     log.error(`Unknown platform: ${target} (baseTarget=$${baseTarget})`);
+                    return Promise.reject('');
+                }
+                if (options.jit && options.target !== Platform_1.Platform.Windows) {
+                    log.error('--jit is only available for windows-hl');
                     return Promise.reject('');
                 }
                 exporter = new KoreHLExporter_1.KoreHLExporter(options);

@@ -49,4 +49,5 @@ export class Options {
 
 	slowgc: boolean;
 	nosigning: boolean;
+	jit: boolean;
 }

@@ -276,6 +276,11 @@ let options: Array<any> = [
 		full: 'nosigning',
 		value: false,
 		description: 'Disable code signing for iOS'
+	},
+	{
+		full: 'jit',
+		value: false,
+		description: 'Run windows-hl on the HashLink JIT instead of compiling C'
 	}
 ];
 

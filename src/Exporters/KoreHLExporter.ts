@@ -1,6 +1,7 @@
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import * as defaults from '../defaults';
+import * as exec from '../exec';
 import {KhaExporter} from './KhaExporter';
 import {convert} from '../Converter';
 import {executeHaxe} from '../Haxe';
@@ -35,11 +36,7 @@ export class KoreHLExporter extends KhaExporter {
 		defines.push('kha_hl');
 		defines.push('kha_' + this.options.target);
 		defines.push('kha_' + this.options.target + '_hl');
-		let graphics = this.options.graphics;
-		if (graphics === GraphicsApi.Default) {
-			graphics = defaults.graphicsApi(this.options.target);
-		}
-		defines.push('kha_' + graphics);
+		defines.push('kha_' + this.graphicsApi());
 		defines.push('kha_g1');
 		defines.push('kha_g2');
 		defines.push('kha_g3');
@@ -63,7 +60,7 @@ export class KoreHLExporter extends KhaExporter {
 
 		return {
 			from: this.options.from,
-			to: path.join(this.sysdir() + '-build', 'sources.c'),
+			to: this.options.jit ? path.join(this.sysdir(), 'hlboot.dat') : path.join(this.sysdir() + '-build', 'sources.c'),
 			sources: this.sources,
 			libraries: this.libraries,
 			defines: defines,
@@ -79,7 +76,22 @@ export class KoreHLExporter extends KhaExporter {
 	}
 
 	async export(name: string, targetOptions: any, haxeOptions: any): Promise<void> {
+		if (!this.options.jit) return;
 
+		const runtime = path.join(this.options.kha, 'Tools', exec.sysdir(), 'hl');
+		const kha = path.join(runtime, this.graphicsApi(), 'kha.hdll');
+		if (!fs.existsSync(kha)) {
+			throw 'No kha.hdll for ' + this.graphicsApi() + ' in ' + runtime;
+		}
+		const deploy = path.join(this.options.to, this.sysdir());
+		for (const file of ['hl.exe', 'libhl.dll', 'fmt.hdll', 'ssl.hdll', 'vcruntime140.dll', 'hl_licenses']) {
+			fs.copySync(path.join(runtime, file), path.join(deploy, file), { overwrite: true });
+		}
+		fs.copySync(kha, path.join(deploy, 'kha.hdll'), { overwrite: true });
+	}
+
+	graphicsApi(): string {
+		return this.options.graphics === GraphicsApi.Default ? defaults.graphicsApi(this.options.target) : this.options.graphics;
 	}
 
 	async copySound(platform: string, from: string, to: string, options: AssetMatcherOptions) {
