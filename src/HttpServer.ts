@@ -68,7 +68,8 @@ export class HttpServer extends Server {
 		const tag = req.headers['if-none-match'];
 		if (tag === etag || tag === '*') return this.finish(res, 304);
 
-		const range = this.parseRange(req.headers.range, size);
+		const ifRange = req.headers['if-range'];
+		const range = !ifRange || ifRange === etag ? this.parseRange(req.headers.range, size) : null;
 		if (range) {
 			if (range.start > range.end) {
 				res.setHeader('Content-Range', `bytes */${size}`);
