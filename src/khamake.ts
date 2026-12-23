@@ -13,6 +13,7 @@ import {RayTraceApi} from './RayTraceApi';
 import {Options} from './Options';
 import {Platform} from './Platform';
 import {VisualStudioVersion} from './VisualStudioVersion';
+import { HttpServer } from './HttpServer';
 
 let defaultTarget: string;
 if (os.platform() === 'linux') {
@@ -420,13 +421,9 @@ if (parsedOptions.init) {
 }
 else if (parsedOptions.server) {
 	console.log('Running server on ' + parsedOptions.port);
-	let nstatic = require('node-static');
-	let fileServer = new nstatic.Server(path.join(parsedOptions.from, 'build', targetIsDefault ? 'html5' : parsedOptions.target), { cache: 0 });
-	let server = require('http').createServer(function (request: any, response: any) {
-		request.addListener('end', function () {
-			fileServer.serve(request, response);
-		}).resume();
-	});
+	const server = new HttpServer(
+		path.join(parsedOptions.from, 'build', targetIsDefault ? 'html5' : parsedOptions.target)
+	);
 	server.on('error', function (e: any) {
 		if (e.code === 'EADDRINUSE') {
 			console.log('Error: Port ' + parsedOptions.port + ' is already in use.');
