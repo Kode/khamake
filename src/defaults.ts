@@ -5,13 +5,14 @@ export function graphicsApi(platform: string): string {
 	switch (platform) {
 	case Platform.Empty:
 	case Platform.Node:
-	case Platform.Android:
 	case Platform.HTML5:
 	case Platform.DebugHTML5:
 	case Platform.HTML5Worker:
 	case Platform.Pi:
-	case Platform.Linux:
 		return GraphicsApi.OpenGL;
+	case Platform.Android:
+	case Platform.Linux:
+		return GraphicsApi.Vulkan;
 	case Platform.tvOS:
 	case Platform.iOS:
 	case Platform.OSX:

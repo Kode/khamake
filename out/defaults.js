@@ -7,13 +7,14 @@ function graphicsApi(platform) {
     switch (platform) {
         case Platform_1.Platform.Empty:
         case Platform_1.Platform.Node:
-        case Platform_1.Platform.Android:
         case Platform_1.Platform.HTML5:
         case Platform_1.Platform.DebugHTML5:
         case Platform_1.Platform.HTML5Worker:
         case Platform_1.Platform.Pi:
-        case Platform_1.Platform.Linux:
             return GraphicsApi_1.GraphicsApi.OpenGL;
+        case Platform_1.Platform.Android:
+        case Platform_1.Platform.Linux:
+            return GraphicsApi_1.GraphicsApi.Vulkan;
         case Platform_1.Platform.tvOS:
         case Platform_1.Platform.iOS:
         case Platform_1.Platform.OSX:
